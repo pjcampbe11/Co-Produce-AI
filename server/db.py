@@ -18,7 +18,10 @@ def _uuid() -> str:
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.utcnow()
+    # Timezone-aware UTC. datetime.utcnow() is deprecated and returns a naive value,
+    # which SQLModel 0.0.5x rejects on write ("Datetime values must have timezone
+    # information"). Every created_at/updated_at in the app comes from here.
+    return dt.datetime.now(dt.timezone.utc)
 
 
 class User(SQLModel, table=True):
